@@ -70,6 +70,7 @@ Environment Variables:
 | `PASSFLOW_DATA_REPO` | `https://github.com/ginaseo/passflow-data.git` |
 | `PASSFLOW_DATA_DIR` | `.passflow-data/data` |
 | `PASSFLOW_ACCESS_KEY` | 접근 키 (shared secret) |
+| `PASSFLOW_PUBLIC` | `true`면 접근 키 없이 전체 공개. 미설정 시 키 필요 |
 
 ## 스크립트
 

@@ -47,4 +47,20 @@ describe("FsQuestionRepository", () => {
   it("throws for missing cert", () => {
     expect(() => getFsQuestionRepository("nonexistent-cert-xyz")).toThrow();
   });
+
+  it("목록에 없는 자격증과 경로가 섞인 값은 거부한다", () => {
+    for (const id of ["..", "../data/jcg", "."]) {
+      expect(() => getFsQuestionRepository(id)).toThrow("not found");
+    }
+    const repo = getFsQuestionRepository("jcg");
+    expect(() => repo.getQuestions({ examId: "x/../../package" })).toThrow("Exam not found");
+  });
+
+  it("같은 회차를 반복해 보내도 한 번만 반환한다", () => {
+    const repo = getFsQuestionRepository("jcg");
+    const { examId } = repo.getExamIndex()[0];
+    expect(repo.getQuestions({ examIds: [examId, examId, examId] })).toHaveLength(
+      repo.getQuestions({ examId }).length
+    );
+  });
 });

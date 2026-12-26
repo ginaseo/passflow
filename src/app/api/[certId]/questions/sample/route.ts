@@ -12,15 +12,22 @@ export async function POST(
 ) {
   try {
     const { certId } = await context.params;
-    const body = (await request.json()) as {
+    const body = (await request.json().catch(() => null)) as {
       examIds?: string[];
       subject?: number | "all";
       count?: number;
       order?: "random" | "sequential";
       stratified?: boolean;
-    };
+    } | null;
 
-    if (!body.count || body.count < 1) {
+    if (
+      !body ||
+      !Number.isInteger(body.count) ||
+      !body.count ||
+      body.count < 1 ||
+      (body.examIds !== undefined &&
+        (!Array.isArray(body.examIds) || !body.examIds.every((id) => typeof id === "string")))
+    ) {
       return NextResponse.json({ error: "Bad request" }, { status: 400 });
     }
 
