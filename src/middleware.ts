@@ -22,6 +22,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // 의도적 공개 전환 스위치. 키 누락과 구분하려고 별도 변수로 둔다.
+  if (process.env.PASSFLOW_PUBLIC === "true") {
+    return NextResponse.next();
+  }
+
   if (!isAccessKeyConfigured()) {
     // 로컬 개발 편의를 위해 키 미설정 시 인증을 건너뛴다 — 다만 운영 배포에서
     // PASSFLOW_ACCESS_KEY 설정을 빠뜨리면 채점 API가 정답/해설을 인증 없이
