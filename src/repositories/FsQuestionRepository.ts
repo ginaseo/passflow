@@ -112,6 +112,9 @@ export class FsQuestionRepository {
     let cached = this.examCache.get(examId);
     if (cached) return cached;
 
+    // examId는 URL·요청 본문에서 그대로 들어온다 — 경로 구분자가 있으면 데이터 폴더 밖을 읽을 수 있다.
+    if (/[\\/]/.test(examId)) throw new Error(`Exam not found: ${examId}`);
+
     let raw: RawExam;
     const standardPath = join(this.certDir, `exam_${examId}.json`);
     if (existsSync(standardPath)) {
@@ -200,7 +203,8 @@ export class FsQuestionRepository {
     if (filter.examId) {
       examIds = [filter.examId];
     } else if (filter.examIds) {
-      examIds = filter.examIds;
+      // 같은 회차를 반복해 보내 응답을 부풀리지 못하게 중복을 없앤다.
+      examIds = [...new Set(filter.examIds)];
     } else {
       examIds = listExamIds(this.certDir);
     }
@@ -241,6 +245,10 @@ const repoCache = new Map<string, FsQuestionRepository>();
 export function getFsQuestionRepository(certId: string): FsQuestionRepository {
   let repo = repoCache.get(certId);
   if (!repo) {
+    // 목록에 있는 자격증만 허용한다 — ".." 같은 값이 폴더 경로로 쓰이는 것을 막는다.
+    if (!listCertificates().some((cert) => cert.id === certId)) {
+      throw new Error(`Cert dataset not found: ${certId}`);
+    }
     repo = new FsQuestionRepository(certId);
     repoCache.set(certId, repo);
   }
