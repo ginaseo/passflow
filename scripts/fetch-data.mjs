@@ -95,21 +95,19 @@ function cloneRepo() {
   mkdirSync(resolve(".passflow-data"), { recursive: true });
 
   // 토큰을 clone URL에 심으면 .git/config의 remote.origin.url과 clone 실패 시
-  // 에러 출력에 그대로 남는다 — 대신 이 clone에만 적용되는 extraheader로 넘겨서
-  // 자격 증명이 어디에도 저장되지 않게 한다. execFileSync는 REPO 값에 셸
+  // 에러 출력에 그대로 남는다. 명령 인자(-c)로 넘겨도 실패 시 Node 에러 메시지에
+  // 찍히므로, 환경변수(GIT_CONFIG_*)로 extraheader를 전달한다. execFileSync는 REPO 값에 셸
   // 메타문자가 섞여 있어도 인자로만 취급해 셸 인젝션을 막는다.
-  const args = ["clone", "--depth", "1"];
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
   if (TOKEN && REPO.startsWith("https://")) {
     const basicAuth = Buffer.from(`x-access-token:${TOKEN}`).toString("base64");
-    args.push("-c", `http.extraheader=AUTHORIZATION: basic ${basicAuth}`);
+    env.GIT_CONFIG_COUNT = "1";
+    env.GIT_CONFIG_KEY_0 = "http.extraheader";
+    env.GIT_CONFIG_VALUE_0 = `AUTHORIZATION: basic ${basicAuth}`;
   }
-  args.push(REPO, CLONE_DIR);
 
   console.log("Cloning private question data repository...");
-  execFileSync("git", args, {
-    stdio: "inherit",
-    env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
-  });
+  execFileSync("git", ["clone", "--depth", "1", REPO, CLONE_DIR], { stdio: "inherit", env });
 }
 
 function normalizeFromClone() {
