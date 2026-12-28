@@ -101,9 +101,11 @@ function cloneRepo() {
   const env = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
   if (TOKEN && REPO.startsWith("https://")) {
     const basicAuth = Buffer.from(`x-access-token:${TOKEN}`).toString("base64");
-    env.GIT_CONFIG_COUNT = "1";
-    env.GIT_CONFIG_KEY_0 = "http.extraheader";
-    env.GIT_CONFIG_VALUE_0 = `AUTHORIZATION: basic ${basicAuth}`;
+    // 이미 GIT_CONFIG_*로 넘어온 설정(프록시 등)은 유지하고 그 뒤에 추가한다.
+    const index = Number(env.GIT_CONFIG_COUNT || 0);
+    env.GIT_CONFIG_COUNT = String(index + 1);
+    env[`GIT_CONFIG_KEY_${index}`] = "http.extraheader";
+    env[`GIT_CONFIG_VALUE_${index}`] = `AUTHORIZATION: basic ${basicAuth}`;
   }
 
   console.log("Cloning private question data repository...");
